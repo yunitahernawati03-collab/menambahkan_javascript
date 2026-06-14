@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMKES</title>
+    <link rel="stylesheet" href="index.css" />
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2>SIMKES</h2>
+        <a href="index.html">Dashboard</a>
+        <a href="pendaftaran.html">Pendaftaran</a>
+        <a class="active" href="poli.html">Pemeriksaan Poli</a>
+        <a href="farmasi.html">Farmasi</a>
+        <a href="radiologi.html">Radiologi</a>
+        <a href="laboratorium.html">Laboratorium</a>
+        <a href="kasir.html">Kasir</a>
+        <a href="login.html">Logout</a>
+    </div>
+
+    <div class="main">
+
+        <div class="card">
+            <h2>Pemeriksaan Poli</h2>
+
+            <input type="text" id="namaPasien" placeholder="Nama Pasien">
+            <input type="text" id="diagnosa" placeholder="Diagnosa">
+            <input type="text" id="tindakan" placeholder="Tindakan">
+
+            <button onclick="simpanPemeriksaan()">Simpan Pemeriksaan</button>
+            <button onclick="hapusData()">Hapus Data</button>
+        </div>
+
+        <div class="card">
+            <h2>Antrian Poli</h2>
+
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Nama</th>
+                        <th>Diagnosa</th>
+                        <th>Tindakan</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="antrianPoli"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        let dataPoli = JSON.parse(
+            localStorage.getItem("dataPoli")
+        ) || [];
+
+        renderTable();
+
+        function simpanPemeriksaan() {
+            let nama = document.getElementById("namaPasien").value;
+            let diagnosa = document.getElementById("diagnosa").value;
+            let tindakan = document.getElementById("tindakan").value;
+
+            if (nama && diagnosa && tindakan) {
+
+                dataPoli.push({
+                    nama: nama,
+                    diagnosa: diagnosa,
+                    tindakan: tindakan,
+                    status: "Dipanggil"
+                });
+
+                localStorage.setItem(
+                    "dataPoli",
+                    JSON.stringify(dataPoli)
+                );
+
+                console.log(dataPoli);
+
+                renderTable();
+
+                document.getElementById("namaPasien").value = "";
+                document.getElementById("diagnosa").value = "";
+                document.getElementById("tindakan").value = "";
+
+                alert("Data pemeriksaan berhasil disimpan");
+
+            } else {
+                alert("Semua data harus diisi");
+            }
+        }
+
+        function renderTable() {
+            let html = "";
+
+            dataPoli.forEach((item, index) => {
+                html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${item.nama}</td>
+                        <td>${item.diagnosa}</td>
+                        <td>${item.tindakan}</td>
+                        <td>${item.status}</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById("antrianPoli").innerHTML = html;
+        }
+
+        function hapusData() {
+            if (confirm("Yakin ingin menghapus semua data?")) {
+                localStorage.removeItem("dataPoli");
+                dataPoli = [];
+                renderTable();
+            }
+        }
+    </script>
+
+</body>
+
+</html>
